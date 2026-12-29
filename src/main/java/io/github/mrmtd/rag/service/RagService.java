@@ -68,6 +68,12 @@ public class RagService {
         return new AskResponse(answer, retrieved.sources());
     }
 
+    /** Runs the retrieval step only (no OpenAI call) and returns how many records matched. */
+    public int countMatches(String question) {
+        JsonNode hits = queryQdrant(buildHybridSearchRequest(question));
+        return hits == null ? 0 : hits.size();
+    }
+
     /**
      * Builds the Qdrant hybrid query: a dense (semantic) prefetch and a BM25 prefetch,
      * fused by Qdrant with Reciprocal Rank Fusion.

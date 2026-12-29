@@ -12,6 +12,10 @@ qdrant:
   api-key: ${QDRANT_API_KEY}
   url: ${QDRANT_URL}
   collection: 'stackoverflow'
+  keep-alive:
+    # Daily search that stops the free Qdrant Cloud cluster being suspended for inactivity.
+    # Spring cron (sec min hour day month weekday), in UTC. Set to "-" to disable.
+    cron: "${QDRANT_KEEP_ALIVE_CRON:0 0 12 * * *}"
 app:
   cors:
     # Comma-separated list of browser origins allowed to call /api/** (e.g. the React frontend).

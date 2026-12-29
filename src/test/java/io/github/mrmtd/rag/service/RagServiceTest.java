@@ -190,6 +190,27 @@ class RagServiceTest {
     }
 
     @Nested
+    @DisplayName("countMatches")
+    class CountMatches {
+
+        @Test
+        void returnsHitCountWithoutCallingOpenAi() {
+            expectQdrant(points(point(1, "Q1", "A1"), point(2, "Q2", "A2")));
+
+            assertThat(service.countMatches(QUESTION)).isEqualTo(2);
+            server.verify(); // OpenAI must not be called
+        }
+
+        @Test
+        void returnsZeroWhenNothingMatches() {
+            expectQdrant(points());
+
+            assertThat(service.countMatches(QUESTION)).isZero();
+            server.verify();
+        }
+    }
+
+    @Nested
     @DisplayName("empty retrieval")
     class EmptyRetrieval {
 
