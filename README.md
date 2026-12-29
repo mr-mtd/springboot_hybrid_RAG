@@ -37,6 +37,7 @@ The detailed flow chart, including every branch and error path, and a sequence d
 | `HybridRagApplication` | Spring Boot entry point. |
 | `api/AskController` | `POST /api/ask`. Validates the body with Bean Validation and delegates to `RagService`. |
 | `service/RagService` | The whole RAG pipeline: `buildHybridSearchRequest` → `queryQdrant` → `buildContext` → `buildLlmRequest` → `callLlm`. |
+| `service/QdrantKeepAlive` | Runs one Kafka search against Qdrant per day so the free cluster is not suspended for inactivity. OpenAI is not called. |
 | `config/HttpClientConfig` | Shared `RestClient.Builder` on the JDK `HttpClient`, with a 10 s connect timeout and a 90 s read timeout. |
 | `dto/AskRequest`, `AskResponse`, `Source` | Request and response records. |
 | `docs/architecture.md` | Flow chart and sequence diagram. |
@@ -74,6 +75,7 @@ Settings live in `src/main/resources/application.yml`.
 | `qdrant.api-key` | `QDRANT_API_KEY` | none, required | Sent as the `api-key` header. |
 | `openai.api-key` | `OPENAI_API_KEY` | none, required | Sent as `Authorization: Bearer ...`. |
 | `qdrant.collection` | `QDRANT_COLLECTION` | `stackoverflow` | |
+| `qdrant.keep-alive.cron` | `QDRANT_KEEP_ALIVE_CRON` | `0 0 12 * * *` | When the daily keep-alive search runs (Spring cron, UTC). Set to `-` to disable. |
 | `rag.openai-model` | `RAG_OPENAIMODEL` | value in `application.yml` | Chat Completions model name. |
 | `logging.level.io.github.mrmtd.rag` | `LOG_LEVEL` | `DEBUG` | `DEBUG` logs full Qdrant results, prompts and answers. Use `INFO` outside local development. |
 | `app.cors.allowed-origins` | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:3000` | Comma-separated browser origins (e.g. the React frontend) allowed to call `/api/**`. On Lightsail, set the `CORS_ALLOWED_ORIGINS` repository variable under Settings > Secrets and variables > Actions > Variables. |
@@ -157,7 +159,8 @@ The tests make no network calls. Qdrant and OpenAI are both replaced by Spring's
 | --- | --- |
 | `RagServiceTest` | The hybrid RRF query sent to Qdrant (URL, `api-key` header, both prefetches, fusion, limits), the chat request sent to OpenAI (Bearer header, model, system and user messages), skipping and renumbering unusable hits, prompt truncation, the "no matches" and "no usable answers" short-circuits (OpenAI not called), missing or blank OpenAI answers, upstream 5xx errors, and rejecting blank configuration. |
 | `AskControllerTest` | `@WebMvcTest` for `/api/ask`: success JSON, and 400 for blank, missing, over-length and malformed input. |
-| `HybridRagApplicationTests` | The full Spring context starts with placeholder credentials. |
+| `QdrantKeepAliveTest` | The daily job searches Qdrant once and survives a Qdrant failure. |
+| `HybridRagApplicationTests` | The full Spring context starts with placeholder credentials and the keep-alive is scheduled once a day. |
 
 ## CI
 
