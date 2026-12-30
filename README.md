@@ -79,6 +79,8 @@ Settings live in `src/main/resources/application.yml`.
 | `rag.openai-model` | `RAG_OPENAIMODEL` | value in `application.yml` | Chat Completions model name. |
 | `logging.level.io.github.mrmtd.rag` | `LOG_LEVEL` | `DEBUG` | `DEBUG` logs full Qdrant results, prompts and answers. Use `INFO` outside local development. |
 | `app.cors.allowed-origins` | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:3000` | Comma-separated browser origins (e.g. the React frontend) allowed to call `/api/**`. On Lightsail, set the `CORS_ALLOWED_ORIGINS` repository variable under Settings > Secrets and variables > Actions > Variables. |
+| `app.rate-limit.per-minute` | `RATE_LIMIT_PER_MINUTE` | `10` | `POST /api/**` requests per visitor per minute; over it, 429. |
+| `app.rate-limit.per-day` | `RATE_LIMIT_PER_DAY` | `200` | Requests per UTC day for all visitors together, to cap OpenAI spending. Counted in memory, so a restart resets it. |
 | `server.port` | `SERVER_PORT` | `8080` | |
 
 The three required variables must be set. If any is missing the app fails at startup, and if any is blank `RagService` refuses to start.
@@ -172,6 +174,6 @@ The tests make no network calls. Qdrant and OpenAI are both replaced by Spring's
 - Map upstream failures (429, 5xx, timeouts) to clear API errors, and add retries or a circuit breaker.
 - Add retrieval and answer evaluations (Recall@5, MRR, faithfulness) and latency metrics.
 - Carry Stack Overflow URLs and license attribution through ingestion and into responses.
-- Make the context budget token-aware, and add authentication and rate limiting before exposing the service publicly.
+- Make the context budget token-aware, and add authentication.
 
 Reference: [Qdrant hybrid search](https://qdrant.tech/documentation/search/text-search/hybrid-search/)

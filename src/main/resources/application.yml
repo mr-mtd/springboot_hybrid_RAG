@@ -21,6 +21,10 @@ app:
     # Comma-separated list of browser origins allowed to call /api/** (e.g. the React frontend).
     # Override in production with the CORS_ALLOWED_ORIGINS env var, e.g. "https://my-frontend.example.com".
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  rate-limit:
+    # Every POST /api/** call spends OpenAI tokens. Over a limit the app answers 429.
+    per-minute: ${RATE_LIMIT_PER_MINUTE:10} # per visitor
+    per-day: ${RATE_LIMIT_PER_DAY:200} # all visitors together, resets at 00:00 UTC
 rag:
   openai-model: ${OPENAI_MODEL:gpt-4.1-mini}
 logging:
